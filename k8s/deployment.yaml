@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quote-deployment
+  labels:
+    app: quote-app
+spec:
+  replicas: 3  # Запускаем 3 копии нашего приложения
+  selector:
+    matchLabels:
+      app: quote-app
+  template:
+    metadata:
+      labels:
+        app: quote-app
+    spec:
+      containers:
+      - name: quote-container
+        image: random-quote-service:1.0  # Имя нашего Docker образа
+        ports:
+        - containerPort: 5000  # Порт, который открывает контейнер
+        livenessProbe:  # Проверка, что под "живой"
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 15  # Ждем 15 секунд перед первой проверкой
+          periodSeconds: 20        # Проверяем каждые 20 секунд
+        readinessProbe:  # Проверка, что под готов принимать трафик
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 10
